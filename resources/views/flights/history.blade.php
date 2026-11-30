@@ -96,19 +96,29 @@
                </div>
             </div>
 
-            <!-- Datas -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 px-8 md:px-10 pb-8 md:pb-10">
-               <div class="flex flex-col">
-                  <label for="outbound_date" class="text-sm font-medium text-[#4B5568] mb-2">Data de ida</label>
-                  <input type="date" id="outbound_date" name="outbound_date" value="{{ request('outbound_date') }}"
-                     class="font-mono text-sm text-[#263041] bg-white border border-[#D8D2C4] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C9973E]">
-               </div>
-               <div class="flex flex-col">
-                  <label for="return_date" class="text-sm font-medium text-[#4B5568] mb-2">Data de volta</label>
-                  <input type="date" id="return_date" name="return_date" value="{{ request('return_date') }}"
-                     class="font-mono text-sm text-[#263041] bg-white border border-[#D8D2C4] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C9973E]">
-               </div>
-            </div>
+             <!-- Datas e preço máximo -->
+             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-8 md:px-10 pb-8 md:pb-10">
+                 <div class="flex flex-col">
+                     <label for="outbound_date" class="text-sm font-medium text-[#4B5568] mb-2">Data de ida</label>
+                     <input type="date" id="outbound_date" name="outbound_date" value="{{ request('outbound_date') }}"
+                            class="font-mono text-sm text-[#263041] bg-white border border-[#D8D2C4] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C9973E]">
+                 </div>
+
+                 <div class="flex flex-col">
+                     <label for="return_date" class="text-sm font-medium text-[#4B5568] mb-2">Data de volta</label>
+                     <input type="date" id="return_date" name="return_date" value="{{ request('return_date') }}"
+                            class="font-mono text-sm text-[#263041] bg-white border border-[#D8D2C4] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C9973E]">
+                 </div>
+
+                 <div class="flex flex-col">
+                     <label for="max_price" class="text-sm font-medium text-[#4B5568] mb-2">Preço máximo (R$)</label>
+                     <input type="number" id="max_price" name="max_price"
+                            min="0" step="0.01" placeholder="Ex.: 1500,00"
+                            value="{{ request('max_price') }}"
+                            class="font-mono text-sm text-[#263041] bg-white border border-[#D8D2C4] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#C9973E]">
+                     <span class="text-xs text-[#8B93A1] mt-1">Exibe passagens até o valor informado.</span>
+                 </div>
+             </div>
 
             <!-- Perfuração do bilhete -->
             <div class="relative border-t-2 border-dashed border-[#D8D2C4]">

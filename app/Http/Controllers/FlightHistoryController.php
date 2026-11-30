@@ -61,8 +61,7 @@ class FlightHistoryController extends Controller
         return $query->latest('created_at')->paginate(10)->withQueryString();
     }
 
-    private function applyFilters($query, Request $request)
-    {
+    private function applyFilters($query, Request $request) {
         $query->when($request->filled('departure_id'), function ($query) use ($request) {
             $query->where('origin', strtoupper($request->input('departure_id')));
         })->when($request->filled('arrival_id'), function ($query) use ($request) {
@@ -72,6 +71,14 @@ class FlightHistoryController extends Controller
         })->when($request->filled('return_date'), function ($query) use ($request) {
             $query->whereDate('return_date', $request->input('return_date'));
         });
+        $query->when($request->filled('max_price'), function ($query) use ($request) {
+            $priceFilter = function ($query) use ($request) {
+                $query->where('price', '<=', $request->input('max_price'));
+            };
+            $query->whereHas('flights', $priceFilter);
+            $query->with(['flights' => $priceFilter]);
+        }, function ($query) {
+            $query->with('flights');
+        });
     }
-
 }
