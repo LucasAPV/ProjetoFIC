@@ -133,115 +133,50 @@
 
     <!-- LISTAGEM DO HISTÓRICO -->
     <section class="mt-14">
-        @php
-            $totalHistories = count($histories ?? []);
-        @endphp
-
         <div class="flex items-baseline justify-between mb-6">
             <h2 class="font-mono text-xl font-semibold text-[#FBF8F2]">Consultas registradas</h2>
-            @if($totalHistories > 0)
+            @if($histories->count() > 0)
                 <p class="text-sm font-mono text-[#8B93A1]">
-                    {{ $totalHistories }} {{ $totalHistories === 1 ? 'consulta encontrada' : 'consultas encontradas' }}
+                    {{ $histories->count() }} {{ $histories->count() === 1 ? 'consulta encontrada' : 'consultas encontradas' }}
                 </p>
             @endif
         </div>
 
-        @php
-            $pickField = static function ($item, array $keys, $default = null) {
-               foreach ($keys as $key) {
-                  $value = data_get($item, $key);
-                  if ($value !== null && $value !== '') {
-                     return $value;
-                  }
-               }
-               return $default;
-            };
-
-            $formatDate = static function ($value, string $format = 'd/m/Y'): ?string {
-               if (empty($value)) {
-                  return null;
-               }
-               try {
-                  return \Carbon\Carbon::parse($value)->format($format);
-               } catch (\Throwable $e) {
-                  return (string) $value;
-               }
-            };
-        @endphp
-
         <div class="flex flex-col gap-4">
             @forelse($histories as $history)
                 @php
-                    $origin = $pickField($history, ['origin', 'departure_id', 'origem']);
-                    $destination = $pickField($history, ['destination', 'arrival_id', 'destino']);
-
-                    $outboundRaw = $pickField($history, ['departure_date', 'outbound_date', 'data_ida']);
-                    $returnRaw = $pickField($history, ['return_date', 'data_volta']);
-
-                    $flights = $history->flights ?? collect();
-
-                    $price = $flights->min('price');
-                    $resultsCount = $flights->count();
-
-                    $searchedAtRaw = $pickField($history, ['created_at', 'data_consulta']);
-
-                    $originDisplay = $origin ? strtoupper((string) $origin) : '---';
-                    $destinationDisplay = $destination ? strtoupper((string) $destination) : '---';
-
-                    $outboundFormatted = $formatDate($outboundRaw);
-                    $returnFormatted = $formatDate($returnRaw);
-                    $searchedAtFormatted = $formatDate($searchedAtRaw, 'd/m/Y H:i');
-
-                    $recheckParams = array_filter([
-                        'departure_id' => $origin ? strtoupper((string) $origin) : null,
-                        'arrival_id' => $destination ? strtoupper((string) $destination) : null,
-                        'outbound_date' => $outboundRaw ? substr((string) $outboundRaw, 0, 10) : null,
-                        'return_date' => $returnRaw ? substr((string) $returnRaw, 0, 10) : null,
-                    ], static fn ($value) => $value !== null && $value !== '');
+                    $menorPreco = $history->flights->min('price');
+                    $totalResultados = $history->flights->count();
                 @endphp
 
-                <div
-                    class="relative flex flex-col md:flex-row bg-[#FBF8F2] rounded-2xl overflow-hidden shadow-lg shadow-black/30">
+                <div class="relative flex flex-col md:flex-row bg-[#FBF8F2] rounded-2xl overflow-hidden shadow-lg shadow-black/30">
 
                     <div class="flex-1 p-6 md:p-7">
                         <div class="flex items-center gap-3 font-mono text-lg font-semibold text-[#263041]">
-                            <span>{{ $originDisplay }}</span>
+                            <span>{{ strtoupper($history->origin) }}</span>
                             <span class="text-[#C9973E]">&rarr;</span>
-                            <span>{{ $destinationDisplay }}</span>
+                            <span>{{ strtoupper($history->destination) }}</span>
                         </div>
 
-{{--                        @if($flightNumber)--}}
-{{--                            <p class="text-sm text-[#4B5568] mt-1">--}}
-{{--                                {{ $flightName ?? 'Voo' }}--}}
-{{--                                @if($flightNumber)--}}
-{{--                                    <span class="font-mono text-[#6B7686]">#{{ $flightNumber }}</span>--}}
-{{--                                @endif--}}
-{{--                            </p>--}}
-{{--                        @endif--}}
-
-                        @if($outboundFormatted || $returnFormatted)
-                            <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#6B7686] mt-2">
-                                @if($outboundFormatted)
-                                    <span>Ida: <strong class="font-mono font-medium text-[#263041]">{{ $outboundFormatted }}</strong></span>
-                                @endif
-                                @if($returnFormatted)
-                                    <span>Volta: <strong class="font-mono font-medium text-[#263041]">{{ $returnFormatted }}</strong></span>
-                                @endif
-                            </div>
-                        @endif
+                        <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#6B7686] mt-2">
+                            <span>
+                                Ida: <strong class="font-mono font-medium text-[#263041]">{{ $history->departure_date->format('d/m/Y') }}</strong>
+                            </span>
+                            @if($history->return_date)
+                                <span>
+                                    Volta: <strong class="font-mono font-medium text-[#263041]">{{ $history->return_date->format('d/m/Y') }}</strong>
+                                </span>
+                            @endif
+                        </div>
 
                         <div class="mt-3 flex flex-wrap items-center gap-2">
-                            @if($searchedAtFormatted)
-                                <span class="inline-block text-xs font-medium text-[#4B5568] bg-[#EFEAE0] rounded-full px-3 py-1">
-                              Consultado em {{ $searchedAtFormatted }}
-                           </span>
-                            @endif
+                            <span class="inline-block text-xs font-medium text-[#4B5568] bg-[#EFEAE0] rounded-full px-3 py-1">
+                                Consultado em {{ $history->created_at->format('d/m/Y H:i') }}
+                            </span>
 
-                            @if($resultsCount !== null)
-                                <span class="inline-block text-xs font-medium text-[#4B5568] bg-[#EFEAE0] rounded-full px-3 py-1">
-                              {{ $resultsCount }} {{ (int) $resultsCount === 1 ? 'resultado' : 'resultados' }}
-                           </span>
-                            @endif
+                            <span class="inline-block text-xs font-medium text-[#4B5568] bg-[#EFEAE0] rounded-full px-3 py-1">
+                                {{ $totalResultados }} {{ $totalResultados === 1 ? 'resultado' : 'resultados' }}
+                            </span>
                         </div>
                     </div>
 
@@ -252,13 +187,18 @@
                     </div>
 
                     <div class="flex flex-col items-center justify-center gap-3 md:w-48 bg-[#F3EEE3] p-6 text-center">
-                        @if($price !== null && is_numeric($price))
+                        @if($menorPreco)
                             <p class="font-mono text-xl font-semibold text-[#2F6F4E]">
-                                R$ {{ number_format((float) $price, 2, ',', '.') }}
+                                R$ {{ number_format($menorPreco, 2, ',', '.') }}
                             </p>
                         @endif
 
-                        <a href="{{ route('flights.index', $recheckParams) }}"
+                        <a href="{{ route('flights.index', [
+                                'departure_id' => $history->origin,
+                                'arrival_id' => $history->destination,
+                                'outbound_date' => $history->departure_date->format('Y-m-d'),
+                                'return_date' => $history->return_date ? $history->return_date->format('Y-m-d') : null,
+                            ]) }}"
                            class="inline-flex items-center justify-center w-full bg-[#0E1B2C] text-[#FBF8F2] text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[#1B2C42] focus:outline-none focus:ring-2 focus:ring-[#C9973E] transition-colors">
                             Refazer busca
                         </a>

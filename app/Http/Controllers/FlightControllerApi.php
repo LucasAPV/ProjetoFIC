@@ -2,29 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Service\FlightHistoryInsertService;
 use App\Service\FlightService;
-use Cache;
-use Http;
 use Illuminate\Http\Request;
 
 class FlightControllerApi extends Controller
 {
-        public function best_flights(Request $request)
+    public function best_flights(Request $request)
     {
         $service = app(FlightService::class);
         $bestFlights = $service->getBestFlights($request);
 
-        try {
-            // Integração da inserção no BD no controller de requisição da API (Lucas).
-            // Centralizado em FlightHistoryController::registrarConsulta() com os parâmetros:
-            // departure_id, arrival_id, outbound_date e return_date (além dos resultados).
-            // Caso prefira chamar diretamente a classe de inserção do colega, substitua esta chamada.
-            FlightHistoryController::registrarConsulta(
-                $request,
-                is_array($bestFlights) ? $bestFlights : []
-            );
-        } catch (\Throwable $e) {
-            // Mantém o retorno da API funcional enquanto a migration/classe de inserção não estiver ativa.
+        // Registra a consulta no banco de dados usando o serviço de inserção
+        if ($request->hasAny(['departure_id', 'arrival_id', 'outbound_date', 'return_date'])) {
+            $insertService = app(FlightHistoryInsertService::class);
+
+            $dadosConsulta = [
+                'departure_id' => strtoupper($request->input('departure_id', 'GRU')),
+                'arrival_id' => strtoupper($request->input('arrival_id', 'DCA')),
+                'outbound_date' => $request->input('outbound_date', now()->format('Y-m-d')),
+                'return_date' => $request->input('return_date'),
+            ];
+
+            $insertService->inserir($dadosConsulta, $bestFlights);
         }
 
         // Retorno do Json
